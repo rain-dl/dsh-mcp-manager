@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { lstat, readFile } from 'node:fs/promises'
 import { dirname, extname, resolve } from 'node:path'
-import { applyEntryPatches, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+import { applyEntryPatches, type PatchOptions, type PatchResult } from '@deepseek-ai/cordis-plugin-include'
 import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
@@ -52,6 +52,27 @@ export interface ComposedIncludeRow {
 export interface WritableInclude<T> {
   readonly entry: T
   readonly filename: string
+}
+
+/**
+ * Apply one Loader patch to a row list and return the patched rows.
+ *
+ * Include 1.2 returns a `PatchResult` (`{ data, index }`) instead of a bare
+ * list. Accept both shapes so a host still on an older Include keeps working.
+ * @param rows - the entry list to patch.
+ * @param patch - one Loader patch.
+ * @param warn - sink for skipped-patch diagnostics.
+ * @returns the patched entry list.
+ */
+export function patchEntryRows(
+  rows: EntryOptions[],
+  patch: PatchOptions,
+  warn: PatchWarning,
+): EntryOptions[] {
+  const result = applyEntryPatches(rows, [patch], warn) as EntryOptions[] | PatchResult
+  if (Array.isArray(result)) return result
+  if (Array.isArray(result.data)) return result.data
+  throw new Error('include patch did not return an entry list')
 }
 
 /** The file one mounted Include tree owns, when it exposes a usable path. */
@@ -216,7 +237,7 @@ export async function writeEntryListFile(
     }
     const rows = parsed as EntryOptions[]
     validate(rows)
-    const next = applyEntryPatches(rows, [patch], warn)
+    const next = patchEntryRows(rows, patch, warn)
     const content = extname(filename).toLowerCase() === '.json'
       ? JSON.stringify(next, null, 2) + '\n'
       : entryListYaml.stringify(next)

@@ -7,7 +7,7 @@ import { zh } from '../src/client/locales.ts'
 import type { McpCatalogStateResult, RefreshMcpCatalogResult } from '../src/types.ts'
 
 // Keep Host overlay machinery out of this component's action/feedback tests.
-vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => ({
+vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
   Button: ({ variant: _variant, size: _size, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) => <button {...props} />,
   Input: (props: InputHTMLAttributes<HTMLInputElement>) => <input {...props} />,
   Switch: ({ checked, onChange, label, disabled }: { checked: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }) => <input type="checkbox" aria-label={label} checked={checked} disabled={disabled} onChange={event => onChange(event.currentTarget.checked)} />,

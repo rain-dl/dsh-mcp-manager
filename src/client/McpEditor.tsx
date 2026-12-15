@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Button, Input, Modal, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input, Modal, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   AddMcpRequest,
   DescribeMcpRequest,

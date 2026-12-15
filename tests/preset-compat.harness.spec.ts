@@ -2,14 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import { Group } from '@deepseek-ai/cordis-plugin-loader'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
 import * as scopes from '@deepseek-ai/dsh-scope'
 import * as registryModule from '@deepseek-ai/dsh-agent-preset-registry'
 import { createPresetMountReader } from '../src/preset-mounts.ts'
 import { createMcpPreloadGate } from '../src/mcp-gate.ts'
 import { listMcpRows, registerMcpTools } from '../src/lazy-mcp.ts'
 import { McpCatalog } from '../src/mcp-catalog.ts'
+import { mountPresetRegistry } from './fixtures/harness-registry.ts'
 
 const MCP = '@deepseek-ai/dsh-mcp-client'
 const contexts: Context[] = []
@@ -21,8 +20,7 @@ async function setup() {
   ctx.baseUrl = import.meta.url
   await ctx.plugin(Loader)
   ctx.loader.builtins.group = Group
-  await ctx.plugin(SessionProjections)
-  await ctx.plugin(AgentPresets, { default: 'standard' })
+  await mountPresetRegistry(ctx)
   // Exercise real Loader trees/fibers but never launch a user's MCP server.
   ctx.loader.internal = { import: async (specifier: string) => {
     if (specifier === MCP) return { name: 'test-mcp', apply() {} }

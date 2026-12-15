@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { findEntryRows, isRootAnchorInclude, readEntryListRowsSync, writableGlobalIncludes } from '../src/mcp-authoring.ts'
+import { findEntryRows, isRootAnchorInclude, patchEntryRows, readEntryListRowsSync, writableGlobalIncludes } from '../src/mcp-authoring.ts'
 
 const MCP_CLIENT = '@deepseek-ai/dsh-mcp-client'
 
@@ -96,5 +96,17 @@ describe('readEntryListRowsSync', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
+  })
+})
+
+describe('patchEntryRows', () => {
+  it('applies a patch through Include 1.2 PatchResult and returns the row list', () => {
+    const rows = [{ id: 'existing', name: MCP_CLIENT }]
+    const patched = patchEntryRows(rows, { id: 'existing', disabled: true }, () => {})
+    expect(patched).toEqual([{ id: 'existing', name: MCP_CLIENT, disabled: true }])
+    // The caller's rows stay untouched: Include clones the list it patches.
+    expect(rows).toEqual([{ id: 'existing', name: MCP_CLIENT }])
+    expect(patchEntryRows(rows, { insert: [{ id: 'added', name: MCP_CLIENT }] }, () => {})
+      .map(row => row.id)).toEqual(['existing', 'added'])
   })
 })

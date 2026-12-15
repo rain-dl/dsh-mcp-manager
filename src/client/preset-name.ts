@@ -1,5 +1,6 @@
 /** Agent names use the same render-time resolver and dictionary as the Host session picker. */
-import { presetDisplayText, type BuiltInPresetCopyKey, type PresetDisplaySource } from '@deepseek-ai/dsh-agent-preset-registry/display'
+import { presetDisplayText } from '@deepseek-ai/dsh-agent-preset-registry/display'
+import type { BuiltInPresetCopyKey, PresetDisplaySource } from '@deepseek-ai/dsh-agent-preset-registry/types'
 
 /**
  * Resolve shipped copy for the current language without translating authored names.

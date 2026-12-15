@@ -41,7 +41,7 @@ const bundle = await rolldown({
   plugins: [{
     name: 'fixture-host-controls-and-css',
     resolveId(source, importer) {
-      if (source === '@deepseek-ai/dsh-client-ui-primitives') return virtualControls
+      if (source === '@deepseek-ai/dsh-client-ui-primitives/client') return virtualControls
       if (source === 'fixture:settings-shell-css') return `\0fixture-css:${hostCss}.mjs`
       // Test-only UI dictionary import; product code uses the injected Host translator.
       if (source === 'fixture:agent-preset-locales') return hostPresetLocales

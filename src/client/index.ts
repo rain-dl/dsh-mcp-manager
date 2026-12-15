@@ -17,7 +17,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: the configuration-form service merge (ctx.configForms) and slot types.
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-slots'
+import type {} from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: the slot registry Context merge (ctx.slots).
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 // Type-only: the Remote namespace map (ctx.remote), declared by the generated
@@ -65,7 +65,7 @@ export type { McpOptimizeSectionProps } from './McpOptimizeSection.tsx'
 export type { McpSectionFace, McpSectionState, McpServer } from './settings-controller.ts'
 export { NS } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** This plugin's MCP management settings copy. */
     'settings.mcpManager': McpSectionKey

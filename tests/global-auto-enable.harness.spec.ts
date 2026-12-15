@@ -8,11 +8,10 @@ import { Context } from '@deepseek-ai/cordis'
 import Loader, { Group, type Entry } from '@deepseek-ai/cordis-plugin-loader'
 import { Include, entryListSchema } from '@deepseek-ai/cordis-plugin-include'
 import { load } from 'js-yaml'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
 import * as scopes from '@deepseek-ai/dsh-scope'
 import * as plugin from '../lib/index.mjs'
 import { createMcpClientFixture } from './fixtures/mcp-client-fixture.ts'
+import { mountPresetRegistry } from './fixtures/harness-registry.ts'
 
 const MCP = '@deepseek-ai/dsh-mcp-client'
 const MANAGER = '@guowenzhang/dsh-mcp-manager'
@@ -63,8 +62,7 @@ async function bareProfile(dir: string): Promise<void> {
     overlays: [],
     telemetryDisabledEnv: undefined,
   } as never)
-  await ctx.plugin(SessionProjections)
-  await ctx.plugin(AgentPresets, { default: 'standard' })
+  await mountPresetRegistry(ctx)
   await ctx.plugin({
     apply(child: Context) {
       child.provide('tools', { register: () => () => {}, schemas: () => [] } as never)
@@ -151,8 +149,7 @@ describe('automatic global Include creation', () => {
     await ctx.plugin(Loader)
     ctx.loader.builtins.group = Group
     ctx.loader.builtins.include = Include
-    await ctx.plugin(SessionProjections)
-    await ctx.plugin(AgentPresets, { default: 'standard' })
+    await mountPresetRegistry(ctx)
     await ctx.plugin({
       apply(child: Context) {
         child.provide('tools', { register: () => () => {}, schemas: () => [] } as never)

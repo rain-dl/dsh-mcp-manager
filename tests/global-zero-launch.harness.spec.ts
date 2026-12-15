@@ -18,8 +18,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader, { Entry, Group } from '@deepseek-ai/cordis-plugin-loader'
 import { Include } from '@deepseek-ai/cordis-plugin-include'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
 import * as scopes from '@deepseek-ai/dsh-scope'
 import * as plugin from '../lib/index.mjs'
 import { createMcpPreloadGate, MCP_ROW_EVENTS, type McpPreloadGate } from '../src/mcp-gate.ts'
@@ -28,6 +26,7 @@ import { createMcpConnectionPool } from '../src/mcp-pool.ts'
 import { McpCatalog } from '../src/mcp-catalog.ts'
 import { listMcpRows, registerMcpTools, type McpLoadingMode, type McpToolRegistration } from '../src/lazy-mcp.ts'
 import { createMcpClientFixture, type McpClientFixture } from './fixtures/mcp-client-fixture.ts'
+import { mountPresetRegistry } from './fixtures/harness-registry.ts'
 
 const MCP = '@deepseek-ai/dsh-mcp-client'
 const PRESET_MODULE = '@deepseek-ai/dsh-agent-preset'
@@ -97,8 +96,7 @@ const fixtureOf = (fixture: McpClientFixture) => (ctx: Context) => {
 describe('global plane zero-launch with a real file-backed Include', () => {
   it('never runs the mcp-client callback for a held global row under dynamic', async () => {
     const { ctx, file } = await compositionFile()
-    await ctx.plugin(SessionProjections)
-    await ctx.plugin(AgentPresets, { default: 'standard' })
+    await mountPresetRegistry(ctx)
     await ctx.plugin({
       apply(child: Context) {
         child.provide('tools', { register: () => () => {}, schemas: () => [] } as never)
@@ -188,8 +186,7 @@ describe('global plane zero-launch with a real file-backed Include', () => {
     await ctx.plugin(Loader)
     ctx.loader.builtins.group = Group
     ctx.loader.builtins.include = Include
-    await ctx.plugin(SessionProjections)
-    await ctx.plugin(AgentPresets, { default: 'standard' })
+    await mountPresetRegistry(ctx)
     await ctx.plugin({
       apply(child: Context) {
         child.provide('tools', { register: () => () => {}, schemas: () => [] } as never)

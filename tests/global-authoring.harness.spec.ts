@@ -6,11 +6,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader, { Group } from '@deepseek-ai/cordis-plugin-loader'
 import { Include } from '@deepseek-ai/cordis-plugin-include'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
 import * as scopes from '@deepseek-ai/dsh-scope'
 import * as plugin from '../lib/index.mjs'
 import { createMcpClientFixture } from './fixtures/mcp-client-fixture.ts'
+import { mountPresetRegistry } from './fixtures/harness-registry.ts'
 
 const MCP = '@deepseek-ai/dsh-mcp-client'
 const MANAGER = '@guowenzhang/dsh-mcp-manager'
@@ -86,8 +85,7 @@ async function shapeA(dir: string, patches: readonly unknown[] = []): Promise<vo
   await ctx.plugin(Loader)
   ctx.loader.builtins.group = Group
   ctx.loader.builtins.include = Include
-  await ctx.plugin(SessionProjections)
-  await ctx.plugin(AgentPresets, { default: 'standard' })
+  await mountPresetRegistry(ctx)
   await ctx.plugin({
     apply(child: Context) {
       child.provide('tools', { register: () => () => {}, schemas: () => [] } as never)
@@ -248,8 +246,7 @@ describe('global row authoring through the settings page', () => {
     await ctx.plugin(Loader)
     ctx.loader.builtins.group = Group
     ctx.loader.builtins.include = Include
-    await ctx.plugin(SessionProjections)
-    await ctx.plugin(AgentPresets, { default: 'standard' })
+    await mountPresetRegistry(ctx)
     await ctx.plugin({
       apply(child: Context) {
         child.provide('tools', { register: () => () => {}, schemas: () => [] } as never)

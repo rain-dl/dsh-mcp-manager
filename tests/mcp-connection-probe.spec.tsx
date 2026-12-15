@@ -8,7 +8,7 @@ import { en, zh, type McpSectionKey } from '../src/client/locales.ts'
 import type { ListMcpToolsResult, McpSpec } from '../src/types.ts'
 
 // Keep host overlay/focus machinery outside this editor interaction suite.
-vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => ({
+vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
   Button: ({ variant: _variant, size: _size, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) => <button {...props} />,
   Input: (props: InputHTMLAttributes<HTMLInputElement>) => <input {...props} />,
   Modal: ({ open, children, footer, onClose, closeLabel }: { open: boolean; children: ReactNode; footer: ReactNode; onClose: () => void; closeLabel: string }) => open ? (

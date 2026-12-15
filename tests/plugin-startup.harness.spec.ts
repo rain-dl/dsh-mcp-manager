@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader, { Entry, Group } from '@deepseek-ai/cordis-plugin-loader'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
 import * as scopes from '@deepseek-ai/dsh-scope'
 import * as plugin from '../lib/index.mjs'
+import { mountPresetRegistry } from './fixtures/harness-registry.ts'
 
 const contexts: Context[] = []
 afterEach(async () => { for (const ctx of contexts.splice(0)) await ctx.fiber.dispose() })
@@ -15,8 +14,7 @@ async function setup() {
   ctx.baseUrl = import.meta.url
   await ctx.plugin(Loader)
   ctx.loader.builtins.group = Group
-  await ctx.plugin(SessionProjections)
-  await ctx.plugin(AgentPresets, { default: 'standard' })
+  await mountPresetRegistry(ctx)
   const definitions = new Map<string, any>()
   const sections: any[] = []
   await ctx.plugin({ apply(child: Context) {

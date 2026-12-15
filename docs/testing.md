@@ -1764,3 +1764,42 @@ what matches, or `tool` for one tool and its argument schema — and `mcp_unload
 - 未在 GUI 里让模型真的调用 `mcp_load`（stub 恒回 `OK`）；工具面只验证了定义存在。
 - 未验证 `mcp_search` 的实际检索结果与多行清单的截断预算。
 - 源码宿主与桌面发行版同为 0.2.3-alpha.3，但桌面里的 `@arcuchi/arcuchi-plugins` 组合未参与本轮。
+
+## 2026-12-15 适配 DSH 0.3.0-rc.2
+
+### 环境与产物绑定
+
+| 项 | 值 |
+|---|---|
+| 日期 | 2026-12-15 |
+| 插件 | `@guowenzhang/dsh-mcp-manager@1.8.0`（工作树） |
+| 宿主（真实隔离实例） | `@deepseek-ai/dsh@0.3.0-rc.2`（npx 缓存 `C:/Users/RAiN/AppData/Local/npm-cache/_npx/61dd95c44a211f56`；用桌面版自带的 Electron Node v24.22.3 运行） |
+| 宿主（harness 车道） | 0.3.0-rc.2 已发布包源码组成的假 checkout（`D:/Workspace/.dsh-030-ref/harness/tsconfig.base.json` 的 paths 指向仓库 `node_modules/@deepseek-ai/*/src`）；本机没有 `deepseek-harness` 源码 checkout |
+| 隔离实例 | `DSH_HOME=D:/Workspace/.dsh-030-ref/iso-home`，profile `web` 由 `dsh plugin --profile web add D:/Workspace/dsh-mcp-manager` 建立（`link:`）；端口 49321 与 49322，两轮都已停止、无 LISTENING |
+| `lib/index.mjs` | `068ae4dcfa63446ecfb5bf585e4455b727ecb675e792ec1ce8353f803a24d15c` |
+| `lib/client.js` | `56d198f3cef32743990dbedc20d9221d47cbcb7a7d6c6e9ce4351e353563589f` |
+
+### 适配点
+
+- `engines.dsh` 从 `>=0.1.7-alpha.1 <0.3.0-0` 改为 `^0.3.0-rc.2`；devDependencies 对齐 `0.3.0-rc.2`，cordis 4.2.0 / loader 1.2.0 / include 1.2.0 / React 19.3.1 / schemastery `~3.20.0`。
+- `dsh-agent-preset-registry/display` 在 0.3.0 不再导出 `BuiltInPresetCopyKey` / `PresetDisplaySource`，改从 `@deepseek-ai/dsh-agent-preset-registry/types` 导入。
+- Include 1.2 的 `applyEntryPatches` 返回 `PatchResult { data, index }`；新增 `patchEntryRows()` 解包 `.data` 并兼容旧数组，全局文件写入与 preset 行写入共用。
+- 客户端值导入从 primitives 根改为 `/client`，并在 `dsh.client.external` 声明 `@deepseek-ai/dsh-client-ui-primitives/client`。
+- harness 夹具补齐 0.3.0 所需服务：`sessionData`、`agents`、`typert`。
+
+### 车道结果
+
+| 车道 | 状态 | 读数 |
+|---|---|---|
+| typecheck | passed | `tsc --noEmit -p tsconfig.json`，退出码 0 |
+| build | passed | tsdown + build-client，产物 SHA 见上表 |
+| unit | passed | `pnpm test`：**32 文件 / 338 项通过**（新增 `patchEntryRows` 1 项） |
+| metadata | passed | `pnpm run test:metadata`：2 项通过 |
+| harness | passed | 假 0.3.0 checkout：**7 文件 / 27 项通过**（夹具改用 `mountPresetRegistry`，补 `sessionData` / `agents` / `typert`） |
+| 真实隔离实例 | passed（Host 烟测） | 首页 200；启动图包含插件行；`POST /api/mcpUiManager/listMcps` 返回 `ok:true`、5 个预设；`gateState` 返回 `suppressed:[]`；客户端 bundle 首轮 200（202613 字节），`dsh.client.external` 已进入启动图 |
+
+### 本节未覆盖
+
+- 未在真实浏览器里点击设置页，也未在 0.3.0 实例里真实连接/拉起 MCP 子进程；Host Remote 与启动图只做了 HTTP 烟测。
+- 只在 `0.3.0-rc.2` 上实测，未复跑 `0.3.0` 正式版，也未验证更老宿主的降级兼容路径。
+- 未复跑「系统提示首轮带按需清单」的隔离 A/B（需要再配一个本地 LLM stub）。

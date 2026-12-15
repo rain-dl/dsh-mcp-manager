@@ -9,7 +9,7 @@ import { mcpPresetName } from '../src/client/preset-name.ts'
 import type { BuiltInPresetCopyKey } from '@deepseek-ai/dsh-agent-preset-registry/display'
 
 vi.mock('@deepseek-ai/dsh-client-store', () => ({ createSnapshotStore: () => ({}) }))
-vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => ({
+vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
   Button: ({ variant: _v, size: _s, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) => <button {...props} />,
   IconChevronDownOutlineRegular: () => null,
   StateDot: () => null,

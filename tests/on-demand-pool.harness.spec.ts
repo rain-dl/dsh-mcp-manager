@@ -19,8 +19,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader, { Group } from '@deepseek-ai/cordis-plugin-loader'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
 import * as scopes from '@deepseek-ai/dsh-scope'
 import { createMcpPreloadGate, MCP_ROW_EVENTS, type McpPreloadGate } from '../src/mcp-gate.ts'
 import { createPresetMountReader, type PresetMountReader } from '../src/preset-mounts.ts'
@@ -28,6 +26,7 @@ import { createMcpConnectionPool } from '../src/mcp-pool.ts'
 import { McpCatalog } from '../src/mcp-catalog.ts'
 import { registerMcpTools, type McpLoadingMode, type McpToolRegistration } from '../src/lazy-mcp.ts'
 import { createMcpClientFixture, type McpClientFixture } from './fixtures/mcp-client-fixture.ts'
+import { mountPresetRegistry } from './fixtures/harness-registry.ts'
 
 const MCP = '@deepseek-ai/dsh-mcp-client'
 const PRESET_MODULE = '@deepseek-ai/dsh-agent-preset'
@@ -72,8 +71,7 @@ async function setup() {
   ctx.baseUrl = import.meta.url
   await ctx.plugin(Loader)
   ctx.loader.builtins.group = Group
-  await ctx.plugin(SessionProjections)
-  await ctx.plugin(AgentPresets, { default: 'standard' })
+  await mountPresetRegistry(ctx)
   const registry = toolRecorder()
   await ctx.plugin({
     apply(child: Context) {

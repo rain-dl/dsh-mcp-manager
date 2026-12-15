@@ -13,11 +13,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader, { Entry, Group } from '@deepseek-ai/cordis-plugin-loader'
-import AgentPresets from '@deepseek-ai/dsh-agent-preset-registry'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
 import * as scopes from '@deepseek-ai/dsh-scope'
 import * as plugin from '../lib/index.mjs'
 import { createMcpClientFixture, type McpClientFixture } from './fixtures/mcp-client-fixture.ts'
+import { mountPresetRegistry } from './fixtures/harness-registry.ts'
 
 const MCP = '@deepseek-ai/dsh-mcp-client'
 const ROW = 'test-server'
@@ -32,8 +31,7 @@ async function setup(config: Record<string, unknown>) {
   ctx.baseUrl = import.meta.url
   await ctx.plugin(Loader)
   ctx.loader.builtins.group = Group
-  await ctx.plugin(SessionProjections)
-  await ctx.plugin(AgentPresets, { default: 'standard' })
+  await mountPresetRegistry(ctx)
   await ctx.plugin({
     apply(child: Context) {
       child.provide('tools', {
@@ -118,8 +116,7 @@ describe('startup zero-launch in a real Loader composition', () => {
     ctx.baseUrl = import.meta.url
     await ctx.plugin(Loader)
     ctx.loader.builtins.group = Group
-    await ctx.plugin(SessionProjections)
-    await ctx.plugin(AgentPresets, { default: 'standard' })
+    await mountPresetRegistry(ctx)
     await ctx.plugin({
       apply(child: Context) {
         child.provide('tools', { register: () => () => {}, schemas: () => [] } as never)

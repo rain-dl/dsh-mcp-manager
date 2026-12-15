@@ -569,6 +569,21 @@ kind: "package-reference"
 - **实现**：[`src/mcp-gate.ts`](../src/mcp-gate.ts)（`persistsToFile` / `isGlobalPlaneTree` / `holdAtPublication`）、[`src/lazy-mcp.ts`](../src/lazy-mcp.ts)（`listMcpRows` 的兜底分支）；回归用例 [`tests/mcp-rows.spec.ts`](../tests/mcp-rows.spec.ts)、[`tests/mcp-gate.spec.ts`](../tests/mcp-gate.spec.ts)（fixture 改为 Include 1.2 形状，保留 legacy `write` 形状）。
 - **测试**：`pnpm run typecheck` 通过；`pnpm test` **32 文件 / 337 项**全绿（新增 `mcp-rows.spec.ts` 4 项）。隔离实例复跑见 [testing.md](testing.md)。
 
+### D36 适配 DSH 0.3.0-rc.2（2026-12-15）
+
+- **背景**：桌面宿主升级到 `@deepseek-ai/dsh@0.3.0-rc.2` 后，旧的 `engines.dsh` 上界 `<0.3.0-0` 直接拒绝加载本插件；仓库的 devDependencies 与测试夹具也还停在 0.1.7-rc.2 / 0.2.3-alpha.3 的 API 上，无法用来验证新宿主。
+- **结论**：
+  1. **版本声明对齐实际运行的 0.3.0-rc.2**：`engines.dsh` 改为 `^0.3.0-rc.2`（同时接受 `0.3.0` 正式版），peer/dev 依赖、cordis 4.2、loader/include 1.2、React 19.3 与 schemastery `~3.20.0` 对齐宿主；运行时仍保留对旧 Include 返回数组的兼容分支。
+  2. **跟随 0.3.0 的包导出调整**：`dsh-agent-preset-registry/display` 不再导出类型，`BuiltInPresetCopyKey` / `PresetDisplaySource` 改从 `/types` 导入；客户端值导入改用 `.../client`，并在 `dsh.client.external` 声明 `@deepseek-ai/dsh-client-ui-primitives/client`。
+  3. **Include 1.2 的 PatchResult**：`applyEntryPatches` 返回 `PatchResult { data, index }` 而不是裸数组，新增 `patchEntryRows()` 统一解包 `.data`（兼容旧数组），全局文件写入与 preset 行写入共用这一份实现。
+  4. **harness 夹具补齐 0.3.0 服务**：SessionProjections 现在要求 `sessionData`，AgentPresetRegistry 要求 `agents`，插件 `inject` 要求 `typert`；测试夹具以最小 stub 提供这些服务后再挂载真实 Loader/registry/scope。
+- **被否决**：
+  1. **直接放宽上界而不改类型与测试**：`engines.dsh` 通过后，旧的类型导入（`display` 类型）会在宿主 package exports 上直接失败，Include 1.2 的 `PatchResult` 还会把对象写进全局 MCP 配置文件。
+  2. **把 `dsh-agent-preset-registry/display` 整体保留在客户端包里不内联**：浏览器模块表没有这个子路径，内联是现有手写 bundle 的既定做法，只补类型导入位置即可。
+  3. **只保留 0.3.0 分支删掉数组兼容**：代码量很小，旧 Include 兼容分支可避免同一份写入路径在 0.2.x 上静默退化。
+- **实现**：[`src/mcp-authoring.ts`](../src/mcp-authoring.ts)（`patchEntryRows`）、[`src/preset-source.ts`](../src/preset-source.ts)、[`src/client/preset-name.ts`](../src/client/preset-name.ts)、客户端组件导入、[`tests/fixtures/harness-registry.ts`](../tests/fixtures/harness-registry.ts) 与各 harness spec、[`package.json`](../package.json)。回归用例：[`tests/mcp-authoring.spec.ts`](../tests/mcp-authoring.spec.ts)。
+- **测试**：`pnpm run typecheck`、`pnpm run build`、`pnpm test`（32 文件 / 338 项）、`pnpm run test:metadata`（2 项）、0.3.0-rc.2 源码 harness 车道（7 文件 / 27 项）通过；隔离实例读数见 [testing.md](testing.md)。
+
 ## 先例：Claude 的 MCP 延迟加载
 
 ### 现状（Claude Code，2026-09-20 的文档口径）
